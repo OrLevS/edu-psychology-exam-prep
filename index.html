@@ -295,6 +295,8 @@ S.run = S.run || {}; S.miss = S.miss || {};
 const wc = s => (s.trim().match(/\S+/g) || []).length;
 const top_ = document.getElementById('top');
 const bar = (mode, to) => { top_.innerHTML = mode === 'home' ? '<b>הדרך למבחן בפסיכולוגיה של החינוך</b>' : `<b></b><a href="#${to || 'home'}">${mode === 'play' ? 'יציאה (המקום נשמר)' : to ? 'חזרה לנושא' : 'חזרה לדף הבית'}</a>`; };
+const EXAM_DAY = new Date(2027, 1, 8);
+const daysLeft = () => { const n = new Date(); return Math.round((EXAM_DAY - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
 const nextSession = () => PLAN.find(s => !S.done[s.id]);
 const more = (label, html) => `<details class="quiet"><summary>${label}</summary>${html}</details>`;
 const srcBox = s => more('איפה זה במצגות', `<div class="src">${src(s)}</div>`);
@@ -303,9 +305,10 @@ const learned = u => u.topics.filter(t => S.topics[t.id]).length;
 const dots = u => `<span class="dts" role="img" aria-label="${learned(u)} מתוך ${u.topics.length} חלקים נלמדו">${u.topics.map(t => `<i class="${S.topics[t.id] ? 'on' : ''}"></i>`).join('')}</span>`;
 function home() {
   bar('home');
-  const nx = nextSession(), n = PLAN.filter(s => S.done[s.id]).length, mid = nx && S.run[nx.id] && S.run[nx.id].i > 0;
+  const nx = nextSession(), n = PLAN.filter(s => S.done[s.id]).length, mid = nx && S.run[nx.id] && S.run[nx.id].i > 0, d = daysLeft();
   const cur = nx && nx.topics.length ? TOP[nx.topics[0]].unit : null;
-  app.innerHTML = `<div class="wide"><section class="lead one">
+  app.innerHTML = `<div class="wide"><section class="lead">
+  <div class="date"><span>המבחן</span><strong>8.2</strong><span>${d > 1 ? `יום שני<br>עוד ${d} ימים` : d === 1 ? 'מחר' : d === 0 ? 'היום' : 'יום שני'}</span></div>
   <div class="now">${nx ? `<span class="small">פגישה ${nx.n} מתוך ${PLAN.length}</span><h1>${esc(nx.title)}</h1><a class="btn big" href="#${nx.id}">${mid ? 'להמשיך מאיפה שעצרת' : 'להתחיל'}</a>` : `<h1>סיימת את כל הפגישות</h1><a class="btn big" href="#p-mix">לחזור על שאלות</a>`}
   <div class="bar" role="img" aria-label="${n} מתוך ${PLAN.length} פגישות הסתיימו"><i style="width:${100 * n / PLAN.length}%"></i></div></div></section>
   <h2>או לבחור נושא</h2>
@@ -411,7 +414,7 @@ function plan(key) {           // בחירות אקראיות נשמרות, כד
   } else if (s.id === 's20') {
     st.push(P.text('חזרה', 'מי אמר מה', datesHtml()));
     U.forEach((u, i) => st.push(P.text('חזרה', `יחידה ${i + 1} מתוך ${U.length}`, summaryHtml(u, true))));
-    st.push(P.text('מתארגנים', '', '<h1>מה להכין למבחן</h1><ul class="clean"><li>לבדוק בפורטל את התאריך, השעה והחדר.</li><li>לבדוק מה מותר להביא.</li><li>לישון טוב. במצגת על זיכרון ראינו שחרדה מקשה על השליפה.</li></ul>'));
+    st.push(P.text('מתארגנים', '', '<h1>מה להכין למבחן</h1><ul class="clean"><li>המבחן ביום שני, 8.2. לבדוק בפורטל את השעה והחדר.</li><li>לבדוק מה מותר להביא.</li><li>לישון טוב. במצגת על זיכרון ראינו שחרדה מקשה על השליפה.</li></ul>'));
   } else {
     if (s.warm) keep('cards', () => pickCards(s.warm.units, 8)).forEach(id => st.push(P.card('חימום', id)));
     const L = keep('learn', () => { const x = s.topics.filter(id => !S.topics[id]); return x.length ? x : S.done[s.id] ? s.topics : []; }).map(id => TOP[id]);
